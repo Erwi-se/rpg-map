@@ -15,9 +15,9 @@ Then open `http://localhost:8000`.
 ## Use the map
 
 - Pan and zoom around the original illustrated map.
-- Add coordinates by entering a name, choosing a type and category, then selecting a location on the map.
+- Filter stored coordinates by type and category, or search for a coordinate by name, type, or category.
+- The coordinate-system selector currently supports the map's native coordinate system: x from 0 to 1600 left-to-right and y from 0 to 1000 top-to-bottom. Coordinates are stored in that browser only.
 - Coordinate types are **Zone** (Cave), **Individual** (Boss, Mentor, Quest NPC, Monster), and **Group** (Material).
-- Search, open, and remove coordinates from the list. Coordinates are stored in that browser only.
 
 ## Customize the map
 
