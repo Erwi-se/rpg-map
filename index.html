@@ -43,12 +43,6 @@
 <body>
   <main id="map" aria-label="Interactive Eldforge coordinate map"></main>
   <form class="toolbar" id="filter-form" aria-label="Map filters">
-    <select id="filter-type" aria-label="Filter by type">
-      <option value="">All types</option>
-      <option value="zone">Zone</option>
-      <option value="individual">Individual</option>
-      <option value="group">Group</option>
-    </select>
     <select id="filter-category" aria-label="Filter by category"></select>
     <select aria-label="Coordinate system">
       <option value="map">Map coordinates</option>
@@ -75,7 +69,6 @@
     const coordinates = loadCoordinates();
     const coordinateMarkers = new Map();
     const filterForm = document.getElementById('filter-form');
-    const filterType = document.getElementById('filter-type');
     const filterCategory = document.getElementById('filter-category');
     const searchInput = document.getElementById('search-input');
     const toast = document.getElementById('toast');
@@ -117,22 +110,18 @@
       marker.openPopup();
     }
     function updateCategories() {
-      const categories = filterType.value ? CATEGORIES[filterType.value] : Object.values(CATEGORIES).flat();
-      const selectedCategory = filterCategory.value;
-      filterCategory.replaceChildren(new Option('All categories', ''), ...categories.map(category => {
+      filterCategory.replaceChildren(new Option('All categories', ''), ...Object.values(CATEGORIES).flat().map(category => {
         const option = document.createElement('option');
         option.value = category;
         option.textContent = category;
         return option;
       }));
-      if (categories.includes(selectedCategory)) filterCategory.value = selectedCategory;
     }
     function applyFilters() {
       for (const item of coordinates) {
-        const matchesType = !filterType.value || item.type === filterType.value;
         const matchesCategory = !filterCategory.value || item.category === filterCategory.value;
         const marker = coordinateMarkers.get(item.id);
-        if (matchesType && matchesCategory) {
+        if (matchesCategory) {
           if (!map.hasLayer(marker)) marker.addTo(map);
         } else {
           marker.remove();
@@ -147,20 +136,14 @@
     updateCategories();
     applyFilters();
 
-    filterType.addEventListener('change', () => {
-      updateCategories();
-      applyFilters();
-    });
     filterCategory.addEventListener('change', applyFilters);
     filterForm.addEventListener('submit', event => {
       event.preventDefault();
       const query = searchInput.value.trim().toLocaleLowerCase();
       if (!query) return;
       const item = coordinates.find(entry =>
-        (!filterType.value || entry.type === filterType.value)
-        && (!filterCategory.value || entry.category === filterCategory.value)
-        && (entry.name.toLocaleLowerCase().includes(query)
-          || entry.category.toLocaleLowerCase().includes(query) || entry.type.toLocaleLowerCase().includes(query)));
+        (!filterCategory.value || entry.category === filterCategory.value)
+        && (entry.name.toLocaleLowerCase().includes(query) || entry.category.toLocaleLowerCase().includes(query)));
       if (!item) { showToast('No matching coordinate found.'); return; }
       focusMarker(coordinateMarkers.get(item.id));
     });

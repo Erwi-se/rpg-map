@@ -15,9 +15,9 @@ Then open `http://localhost:8000`.
 ## Use the map
 
 - Pan and zoom around the original illustrated map.
-- Filter stored coordinates by type and category, or search for a coordinate by name, type, or category.
+- Filter stored coordinates by category, or search for a coordinate by name or category.
 - The coordinate-system selector currently supports the map's native coordinate system: x from 0 to 1600 left-to-right and y from 0 to 1000 top-to-bottom. Coordinates are stored in that browser only.
-- Coordinate types are **Zone** (Cave), **Individual** (Boss, Mentor, Quest NPC, Monster), and **Group** (Material).
+- Coordinate marker types classify entries as **Zone** (Cave), **Individual** (Boss, Mentor, Quest NPC, Monster), or **Group** (Material); users do not filter by this internal type.
 
 ## Customize the map
 
