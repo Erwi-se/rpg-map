@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": "blademaster",
+    "name": "Blademaster",
+    "type": "individual",
+    "category": "Mentor",
+    "x": 360,
+    "y": 420
+  }
+]
