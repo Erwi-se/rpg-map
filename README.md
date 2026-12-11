@@ -18,7 +18,7 @@ Then open `http://localhost:8000`.
 - Filter stored coordinates by category, or search for a coordinate by name or category.
 - Map entries are loaded from `coordinates.json`. Edit that file to add, change, or remove entries.
 - The coordinate-system selector currently supports the map's native coordinate system: x from 0 to 1600 left-to-right and y from 0 to 1000 top-to-bottom.
-- Coordinate marker types classify entries as **Zone** (Cave), **Individual** (Boss, Mentor, Quest NPC, Monster), or **Group** (Material); users do not filter by this internal type.
+- The `type` field classifies entries internally as **Zone**, **Individual**, or **Group**; it is not shown on the map or offered as a filter.
 
 Each entry requires a unique `id`, `name`, `type`, `category`, and map position (`x`, `y`). For example:
 
