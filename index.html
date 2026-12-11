@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18251f">
+  <title>Eldoria — The Shattered Marches</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root { font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif; color: #23332d; background: #d7e3dc; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; --ink: #20342c; --muted: #78827a; --gold: #b9853d; --paper: #fbf8ee; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; overflow: hidden; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    #map { position: fixed; inset: 0; background: #d7e3dc; }
+    .masthead { position: fixed; z-index: 500; top: 20px; right: 22px; display: flex; align-items: center; gap: 14px; padding: 13px 18px; color: #f7f0dd; background: rgba(25,39,33,.94); border: 1px solid rgba(228,202,150,.25); border-radius: 12px; box-shadow: 0 8px 30px rgba(27,39,33,.22); }
+    .sigil { display: grid; width: 36px; height: 36px; place-items: center; color: #dfb871; border: 1px solid #a87a3d; border-radius: 50%; font-size: 19px; }
+    .masthead h1 { margin: 0; font-size: 16px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+    .masthead p { margin: 3px 0 0; color: #d2c8af; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+    .panel { position: fixed; z-index: 400; top: 20px; left: 20px; bottom: 20px; display: flex; flex-direction: column; width: 320px; padding: 22px; background: rgba(251,248,238,.97); border: 1px solid rgba(112,91,55,.2); border-radius: 15px; box-shadow: 0 10px 38px rgba(36,48,39,.2); }
+    .chapter { margin: 0 0 8px; color: #9c7139; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
+    .panel h2 { margin: 0; color: var(--ink); font-size: 24px; font-weight: 500; line-height: 1.1; }
+    .summary { margin: 10px 0 16px; color: #69756e; font-size: 12px; line-height: 1.55; }
+    .search { display: flex; gap: 7px; padding: 5px; background: white; border: 1px solid #e8e0cd; border-radius: 9px; }
+    .search input { flex: 1; min-width: 0; padding: 8px; color: var(--ink); background: transparent; border: 0; outline: 0; font-family: system-ui, sans-serif; font-size: 11px; }
+    .search button { width: 34px; color: #fff7e6; background: #345b48; border: 0; border-radius: 6px; font-size: 17px; }
+    .search button:hover { background: #264636; }
+    .section-title { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 8px; padding-bottom: 8px; border-bottom: 1px solid #e7deca; }
+    .section-title h3 { margin: 0; color: #756244; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+    .section-title span { color: #9b8a6e; font: 10px system-ui, sans-serif; }
+    .place-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -7px; padding: 0 7px; }
+    .place-row { display: flex; align-items: center; gap: 8px; padding: 9px 2px; border-bottom: 1px solid rgba(221,211,190,.65); }
+    .place-open { flex: 1; min-width: 0; padding: 0; color: var(--ink); background: transparent; border: 0; text-align: left; }
+    .place-name { display: block; overflow: hidden; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .place-kind { display: block; margin-top: 3px; color: #8d887b; font: 9px system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; }
+    .place-open:hover .place-name { color: #93652b; }
+    .remove { flex: 0 0 auto; width: 26px; height: 26px; color: #8a8172; background: transparent; border: 0; border-radius: 6px; font-size: 17px; }
+    .remove:hover { color: #8e3f31; background: #f5e9df; }
+    .empty { padding: 14px 10px; color: #888575; border: 1px dashed #ded4bf; border-radius: 8px; text-align: center; font-size: 11px; line-height: 1.5; }
+    .pin-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 14px; padding: 11px; color: #f8f2e4; background: #315744; border: 0; border-radius: 8px; font: 600 11px system-ui, sans-serif; transition: background .15s; }
+    .pin-button:hover, .pin-button.active { background: #9a6e32; }
+    .pin-button .plus { font-size: 17px; line-height: 10px; }
+    .note { margin: 10px 0 0; color: #8b8679; font: 9px/1.5 system-ui, sans-serif; text-align: center; }
+    .credits { margin: 11px 0 0; color: #a29a88; font: 9px system-ui, sans-serif; text-align: center; }
+    .leaflet-control-zoom { overflow: hidden; border: 1px solid rgba(112,91,55,.3) !important; border-radius: 9px !important; box-shadow: 0 4px 16px rgba(36,48,39,.15) !important; }
+    .leaflet-control-zoom a { width: 34px !important; height: 34px !important; color: #33493d !important; background: #fbf8ee !important; border: 0 !important; line-height: 34px !important; }
+    .leaflet-control-zoom-in { border-bottom: 1px solid #e7deca !important; }
+    .leaflet-popup-content-wrapper { background: #fbf8ee; border: 1px solid #c9b991; border-radius: 8px; box-shadow: 0 7px 22px rgba(34,41,33,.2); }
+    .leaflet-popup-content { margin: 12px 15px; color: #33473a; font: 13px Georgia, serif; }
+    .leaflet-popup-tip { background: #fbf8ee; }
+    .leaflet-popup-close-button { color: #867654 !important; }
+    .realm-marker, .personal-marker { display: grid; place-items: center; background: transparent; border: 0; }
+    .realm-marker span { display: block; width: 17px; height: 17px; background: #ad7537; border: 3px solid #fff9e9; border-radius: 50%; box-shadow: 0 1px 5px #483921; }
+    .personal-marker span { display: grid; width: 23px; height: 23px; place-items: center; color: #fff8e6; background: #385e4a; border: 2px solid #fff9e9; border-radius: 50% 50% 50% 3px; box-shadow: 0 1px 5px #483921; font: 14px system-ui, sans-serif; transform: rotate(-45deg); }
+    .personal-marker span::first-letter { transform: rotate(45deg); }
+    .pin-mode { cursor: crosshair !important; }
+    .toast { position: fixed; z-index: 600; right: 22px; bottom: 20px; padding: 10px 14px; color: #fbf8ee; background: #263d31; border-radius: 8px; box-shadow: 0 5px 18px rgba(0,0,0,.18); font: 11px system-ui, sans-serif; opacity: 0; pointer-events: none; transform: translateY(6px); transition: .2s; }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+    @media (max-width: 680px) {
+      .masthead { top: 12px; right: 12px; gap: 9px; padding: 8px 11px; }
+      .sigil { width: 30px; height: 30px; font-size: 15px; }
+      .masthead h1 { font-size: 12px; }
+      .masthead p { font-size: 8px; }
+      .panel { top: auto; left: 12px; right: 12px; bottom: 12px; width: auto; max-height: 44vh; padding: 15px; }
+      .panel h2 { font-size: 20px; }
+      .summary { margin: 6px 0 10px; }
+      .section-title { margin-top: 13px; }
+      .pin-button { margin-top: 10px; }
+      .leaflet-bottom { bottom: 44vh !important; }
+      .toast { right: 12px; bottom: calc(44vh + 14px); }
+    }
+  </style>
+</head>
+<body>
+  <main id="map" aria-label="Interactive fantasy map of Eldoria"></main>
+  <header class="masthead"><span class="sigil" aria-hidden="true">✦</span><div><h1>Eldoria</h1><p>The Shattered Marches</p></div></header>
+  <aside class="panel" aria-label="Map guide">
+    <p class="chapter">Cartographer's folio · 3rd age</p>
+    <h2>Beyond the Veil</h2>
+    <p class="summary">A realm divided by an ancient calamity. Search its known places, or chart a secret of your own.</p>
+    <form class="search" id="search-form" role="search"><input id="search-input" type="search" placeholder="Find a landmark…" aria-label="Find a landmark" autocomplete="off"><button type="submit" aria-label="Search landmarks">⌕</button></form>
+    <div class="section-title"><h3>Known landmarks</h3><span id="landmark-count"></span></div>
+    <div class="place-list" id="landmarks-list"></div>
+    <div class="section-title"><h3>My field notes</h3><span id="personal-count">0</span></div>
+    <div class="place-list" id="personal-list" aria-live="polite"></div>
+    <button class="pin-button" id="pin-toggle" type="button"><span class="plus">+</span> Add a personal pin</button>
+    <p class="note">Personal pins are saved only in this browser; the realm and its landmarks are shared with everyone.</p>
+    <p class="credits">An original fantasy map · Made for your table</p>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const WIDTH = 1600;
+    const HEIGHT = 1000;
+    const BOUNDS = [[0, 0], [HEIGHT, WIDTH]];
+    const STORAGE_KEY = 'eldoria-personal-pins';
+    const map = L.map('map', { crs: L.CRS.Simple, zoomControl: false, minZoom: -1, maxZoom: 3, attributionControl: false });
+    L.imageOverlay('eldoria.svg', BOUNDS).addTo(map);
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    map.fitBounds(BOUNDS, { padding: [24, 24] });
+
+    const landmarks = [
+      { name: 'Crownfall', kind: 'Free city', x: 595, y: 465, story: 'The old capital stands split across a rift of blue fire. Its bell still rings at dusk, though no hand remains to pull the rope.' },
+      { name: 'The Thornwake', kind: 'Elderwood', x: 880, y: 340, story: 'A forest that remembers every footstep. At night, green lights drift between the black-barked trees.' },
+      { name: 'Frostmere Keep', kind: 'Northern hold', x: 1110, y: 220, story: 'The watchfires have gone dark. Locals swear the snow around the walls falls upward.' },
+      { name: 'Emberpeak', kind: 'Volcanic range', x: 425, y: 245, story: 'A red glow pulses beneath the mountain. The dwarven road ends at a sealed bronze door.' },
+      { name: 'The Hollowfen', kind: 'Haunted marsh', x: 755, y: 700, story: 'Silver reeds part for the living and close behind them. Something below the water answers to names.' },
+      { name: 'Stormwatch Spire', kind: 'Coastal ruin', x: 1330, y: 535, story: 'Lightning strikes the ruined tower even beneath a clear sky. Sailors navigate by its flash.' },
+      { name: 'The Sunken Gate', kind: 'Ancient ruin', x: 300, y: 700, story: 'Half-buried in the salt flats, this enormous arch opens onto a stairway that descends below the sea.' },
+      { name: 'Mosslight Abbey', kind: 'Wayfarer refuge', x: 1050, y: 625, story: 'A sanctuary hidden among the hills. Its lantern is said to guide any traveler who asks for shelter.' }
+    ];
+    const realmIcon = L.divIcon({ className: 'realm-marker', html: '<span></span>', iconSize: [21, 21], iconAnchor: [10, 10] });
+    const personalIcon = L.divIcon({ className: 'personal-marker', html: '<span>+</span>', iconSize: [25, 25], iconAnchor: [10, 23] });
+    const landmarkMarkers = new Map();
+    const personalMarkers = new Map();
+    const landmarkList = document.getElementById('landmarks-list');
+    const personalList = document.getElementById('personal-list');
+    const pinToggle = document.getElementById('pin-toggle');
+    const toast = document.getElementById('toast');
+    let personalPins = loadPins();
+    let pinMode = false;
+    let toastTimer;
+
+    function worldPoint(x, y) { return [HEIGHT - y, x]; }
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('visible'), 2600);
+    }
+    function loadPins() {
+      try {
+        const pins = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(pins)) return [];
+        return pins.filter(pin => pin && typeof pin.id === 'string' && Number.isFinite(pin.x) && Number.isFinite(pin.y));
+      } catch { return []; }
+    }
+    function savePins() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(personalPins)); }
+      catch { showToast('Could not save this pin in your browser.'); }
+    }
+    function popupContent(title, story) {
+      const content = document.createElement('div');
+      const heading = document.createElement('strong');
+      heading.textContent = title;
+      content.append(heading);
+      if (story) {
+        const description = document.createElement('p');
+        description.textContent = story;
+        description.style.cssText = 'margin:6px 0 0;max-width:220px;color:#6b756d;font:11px/1.45 system-ui,sans-serif';
+        content.append(description);
+      }
+      return content;
+    }
+    function focusMarker(marker) {
+      map.setView(marker.getLatLng(), Math.max(map.getZoom(), 0.3));
+      marker.openPopup();
+    }
+    function renderLandmarks() {
+      landmarkList.replaceChildren();
+      document.getElementById('landmark-count').textContent = String(landmarks.length);
+      for (const place of landmarks) {
+        const marker = L.marker(worldPoint(place.x, place.y), { icon: realmIcon }).addTo(map);
+        marker.bindPopup(popupContent(place.name, place.story));
+        landmarkMarkers.set(place.name, marker);
+        const row = document.createElement('div');
+        row.className = 'place-row';
+        const button = document.createElement('button');
+        button.className = 'place-open';
+        button.type = 'button';
+        button.setAttribute('aria-label', `Show ${place.name} on map`);
+        const name = document.createElement('span');
+        name.className = 'place-name';
+        name.textContent = place.name;
+        const kind = document.createElement('span');
+        kind.className = 'place-kind';
+        kind.textContent = place.kind;
+        button.append(name, kind);
+        button.addEventListener('click', () => focusMarker(marker));
+        row.append(button);
+        landmarkList.append(row);
+      }
+    }
+    function renderPersonalPins() {
+      personalList.replaceChildren();
+      document.getElementById('personal-count').textContent = String(personalPins.length);
+      if (!personalPins.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'No notes marked yet. Add a pin to record a hidden path, encounter, or secret.';
+        personalList.append(empty);
+        return;
+      }
+      for (const pin of personalPins) {
+        const row = document.createElement('div');
+        row.className = 'place-row';
+        const button = document.createElement('button');
+        button.className = 'place-open';
+        button.type = 'button';
+        const name = document.createElement('span');
+        name.className = 'place-name';
+        name.textContent = pin.name;
+        const kind = document.createElement('span');
+        kind.className = 'place-kind';
+        kind.textContent = 'Personal pin';
+        button.append(name, kind);
+        button.addEventListener('click', () => focusMarker(personalMarkers.get(pin.id)));
+        const remove = document.createElement('button');
+        remove.className = 'remove';
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.setAttribute('aria-label', `Remove ${pin.name}`);
+        remove.addEventListener('click', () => removePin(pin.id));
+        row.append(button, remove);
+        personalList.append(row);
+      }
+    }
+    function addPin(x, y) {
+      const pin = { id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`, name: `Uncharted site ${personalPins.length + 1}`, x, y };
+      personalPins.unshift(pin);
+      const marker = L.marker(worldPoint(x, y), { icon: personalIcon }).addTo(map);
+      marker.bindPopup(popupContent(pin.name, 'A secret marked in your personal field notes.'));
+      personalMarkers.set(pin.id, marker);
+      renderPersonalPins();
+      savePins();
+      marker.openPopup();
+    }
+    function removePin(id) {
+      personalMarkers.get(id)?.remove();
+      personalMarkers.delete(id);
+      personalPins = personalPins.filter(pin => pin.id !== id);
+      renderPersonalPins();
+      savePins();
+    }
+
+    renderLandmarks();
+    for (const pin of personalPins) {
+      const marker = L.marker(worldPoint(pin.x, pin.y), { icon: personalIcon }).addTo(map);
+      marker.bindPopup(popupContent(pin.name, 'A secret marked in your personal field notes.'));
+      personalMarkers.set(pin.id, marker);
+    }
+    renderPersonalPins();
+
+    document.getElementById('search-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const query = document.getElementById('search-input').value.trim().toLocaleLowerCase();
+      if (!query) return;
+      const place = landmarks.find(item => item.name.toLocaleLowerCase().includes(query) || item.kind.toLocaleLowerCase().includes(query));
+      if (!place) { showToast('No landmark found. Try a region type or another name.'); return; }
+      focusMarker(landmarkMarkers.get(place.name));
+    });
+
+    pinToggle.addEventListener('click', () => {
+      pinMode = !pinMode;
+      pinToggle.classList.toggle('active', pinMode);
+      pinToggle.innerHTML = pinMode ? '<span class="plus">×</span> Cancel pin placement' : '<span class="plus">+</span> Add a personal pin';
+      map.getContainer().classList.toggle('pin-mode', pinMode);
+      showToast(pinMode ? 'Choose a spot on the map for your pin.' : 'Pin placement cancelled.');
+    });
+    map.on('click', event => {
+      if (!pinMode) return;
+      const x = Math.max(0, Math.min(WIDTH, event.latlng.lng));
+      const y = Math.max(0, Math.min(HEIGHT, HEIGHT - event.latlng.lat));
+      addPin(x, y);
+      pinMode = false;
+      pinToggle.classList.remove('active');
+      pinToggle.innerHTML = '<span class="plus">+</span> Add a personal pin';
+      map.getContainer().classList.remove('pin-mode');
+      showToast('Personal pin saved in this browser.');
+    });
+  </script>
+</body>
+</html>
