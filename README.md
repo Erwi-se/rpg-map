@@ -17,7 +17,7 @@ Then open `http://localhost:8000`.
 - Pan and zoom around the original illustrated map.
 - Filter stored coordinates by category, or search for a coordinate by name or category.
 - Map entries are loaded from `coordinates.json`. Edit that file to add, change, or remove entries.
-- The coordinate-system selector currently supports the map's native coordinate system: x from 0 to 1600 left-to-right and y from 0 to 1000 top-to-bottom.
+- The coordinate-system selector currently supports the map's native coordinate system: x from 0 to 1443 left-to-right and y from 0 to 1155 top-to-bottom.
 - The `type` field classifies entries internally as **Zone**, **Individual**, or **Group**; it is not shown on the map or offered as a filter.
 
 Each entry requires a unique `id`, `name`, `type`, `category`, and map position (`x`, `y`). For example:
@@ -39,4 +39,4 @@ Allowed types and categories are: `zone` / `Cave`, `individual` / `Boss`, `Mento
 
 ## Customize the map
 
-Coordinates use the `eldoria.svg` canvas: `x` runs from 0 to 1600 left-to-right, and `y` runs from 0 to 1000 top-to-bottom. Replace `eldoria.svg` with map artwork at the same path and dimensions to keep the overlay aligned.
+Coordinates use the `map.png` canvas: `x` runs from 0 to 1443 left-to-right, and `y` runs from 0 to 1155 top-to-bottom. Replace `map.png` with map artwork at the same path and dimensions to keep the overlay aligned.

@@ -13,7 +13,8 @@
     body { margin: 0; min-width: 320px; min-height: 100vh; overflow: hidden; }
     button, input { font: inherit; }
     button { cursor: pointer; }
-    #map { position: fixed; inset: 0; background: #d7e3dc; }
+    #map { position: fixed; inset: 0; background: #d7e3dc url('map.png') center / contain no-repeat; }
+    #map.map-loaded { background-image: none; }
     .toolbar { position: fixed; z-index: 500; top: 18px; left: 50%; display: flex; align-items: center; gap: 8px; width: min(940px, calc(100% - 36px)); padding: 9px; background: rgba(251,248,238,.97); border: 1px solid rgba(112,91,55,.2); border-radius: 11px; box-shadow: 0 8px 30px rgba(27,39,33,.2); transform: translateX(-50%); }
     .toolbar select, .search input { min-width: 0; padding: 9px 10px; color: var(--ink); background: white; border: 1px solid #e8e0cd; border-radius: 7px; font: 11px system-ui, sans-serif; }
     .toolbar select { flex: 0 1 175px; }
@@ -52,11 +53,11 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script>
-    const WIDTH = 1600;
-    const HEIGHT = 1000;
+    const WIDTH = 1443;
+    const HEIGHT = 1155;
     const BOUNDS = [[0, 0], [HEIGHT, WIDTH]];
     const map = L.map('map', { crs: L.CRS.Simple, zoomControl: false, minZoom: -1, maxZoom: 3, attributionControl: false });
-    L.imageOverlay('eldoria.svg', BOUNDS).addTo(map);
+    L.imageOverlay('map.png', BOUNDS).addTo(map).once('load', () => map.getContainer().classList.add('map-loaded'));
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     map.fitBounds(BOUNDS, { padding: [24, 24] });
 
