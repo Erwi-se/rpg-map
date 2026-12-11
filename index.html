@@ -55,7 +55,6 @@
     const WIDTH = 1600;
     const HEIGHT = 1000;
     const BOUNDS = [[0, 0], [HEIGHT, WIDTH]];
-    const STORAGE_KEY = 'eldforge-coordinates';
     const map = L.map('map', { crs: L.CRS.Simple, zoomControl: false, minZoom: -1, maxZoom: 3, attributionControl: false });
     L.imageOverlay('eldoria.svg', BOUNDS).addTo(map);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -66,7 +65,7 @@
       individual: ['Boss', 'Mentor', 'Quest NPC', 'Monster'],
       group: ['Material']
     };
-    const coordinates = loadCoordinates();
+    const coordinates = [];
     const coordinateMarkers = new Map();
     const filterForm = document.getElementById('filter-form');
     const filterCategory = document.getElementById('filter-category');
@@ -85,14 +84,40 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('visible'), 2600);
     }
-    function loadCoordinates() {
+    async function loadCoordinates() {
+      const response = await fetch('coordinates.json');
+      if (!response.ok) throw new Error(`Could not load coordinates.json (HTTP ${response.status}).`);
+      let saved;
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        if (!Array.isArray(saved)) return [];
-        return saved.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string'
-          && Object.hasOwn(CATEGORIES, item.type) && CATEGORIES[item.type].includes(item.category)
-          && Number.isFinite(item.x) && Number.isFinite(item.y));
-      } catch { return []; }
+        saved = await response.json();
+      } catch (error) {
+        throw new Error('coordinates.json must contain valid JSON.', { cause: error });
+      }
+      if (!Array.isArray(saved)) throw new Error('coordinates.json must contain an array of coordinates.');
+      const ids = new Set();
+      return saved.map((item, index) => {
+        const row = index + 1;
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
+          throw new Error(`Coordinate ${row} must be a JSON object.`);
+        }
+        if (typeof item.id !== 'string') {
+          throw new Error(`Coordinate ${row} must have a unique, non-empty id.`);
+        }
+        const id = item.id.trim();
+        if (!id || ids.has(id)) throw new Error(`Coordinate ${row} must have a unique, non-empty id.`);
+        if (typeof item.name !== 'string' || !item.name.trim()) {
+          throw new Error(`Coordinate ${row} must have a non-empty name.`);
+        }
+        if (!Object.hasOwn(CATEGORIES, item.type) || !CATEGORIES[item.type].includes(item.category)) {
+          throw new Error(`Coordinate ${row} has an invalid type or category.`);
+        }
+        if (!Number.isFinite(item.x) || item.x < 0 || item.x > WIDTH
+          || !Number.isFinite(item.y) || item.y < 0 || item.y > HEIGHT) {
+          throw new Error(`Coordinate ${row} must have x between 0 and ${WIDTH} and y between 0 and ${HEIGHT}.`);
+        }
+        ids.add(id);
+        return { ...item, id, name: item.name.trim() };
+      });
     }
     function popupContent(item) {
       const content = document.createElement('div');
@@ -128,14 +153,7 @@
         }
       }
     }
-    for (const item of coordinates) {
-      const marker = L.marker(worldPoint(item.x, item.y), { icon: coordinateIcon(item.type) }).addTo(map);
-      marker.bindPopup(popupContent(item));
-      coordinateMarkers.set(item.id, marker);
-    }
     updateCategories();
-    applyFilters();
-
     filterCategory.addEventListener('change', applyFilters);
     filterForm.addEventListener('submit', event => {
       event.preventDefault();
@@ -146,6 +164,19 @@
         && (entry.name.toLocaleLowerCase().includes(query) || entry.category.toLocaleLowerCase().includes(query)));
       if (!item) { showToast('No matching coordinate found.'); return; }
       focusMarker(coordinateMarkers.get(item.id));
+    });
+
+    loadCoordinates().then(saved => {
+      coordinates.push(...saved);
+      for (const item of coordinates) {
+        const marker = L.marker(worldPoint(item.x, item.y), { icon: coordinateIcon(item.type) }).addTo(map);
+        marker.bindPopup(popupContent(item));
+        coordinateMarkers.set(item.id, marker);
+      }
+      applyFilters();
+    }).catch(error => {
+      console.error('Failed to load map coordinates.', error);
+      showToast(error.message);
     });
   </script>
 </body>
