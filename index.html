@@ -29,7 +29,7 @@
     .leaflet-popup-tip { background: #fbf8ee; }
     .leaflet-popup-close-button { color: #867654 !important; }
     .coordinate-marker { display: grid; place-items: center; background: transparent; border: 0; }
-    .coordinate-marker span { display: grid; width: 25px; height: 25px; place-items: center; color: #fff8e6; background: #385e4a; border: 2px solid #fff9e9; border-radius: 50%; box-shadow: 0 1px 5px #483921; font: bold 10px system-ui, sans-serif; }
+    .coordinate-marker span { display: block; width: 18px; height: 18px; background: #385e4a; border: 2px solid #fff9e9; border-radius: 50%; box-shadow: 0 1px 5px #483921; }
     .toast { position: fixed; z-index: 600; right: 22px; bottom: 20px; padding: 10px 14px; color: #fbf8ee; background: #263d31; border-radius: 8px; box-shadow: 0 5px 18px rgba(0,0,0,.18); font: 11px system-ui, sans-serif; opacity: 0; pointer-events: none; transform: translateY(6px); transition: .2s; }
     .toast.visible { opacity: 1; transform: translateY(0); }
     @media (max-width: 680px) {
@@ -74,9 +74,8 @@
     let toastTimer;
 
     function worldPoint(x, y) { return [HEIGHT - y, x]; }
-    function coordinateIcon(type) {
-      const markerText = type === 'zone' ? 'Z' : type === 'group' ? 'G' : 'I';
-      return L.divIcon({ className: 'coordinate-marker', html: `<span>${markerText}</span>`, iconSize: [27, 27], iconAnchor: [13, 13] });
+    function coordinateIcon() {
+      return L.divIcon({ className: 'coordinate-marker', html: '<span></span>', iconSize: [20, 20], iconAnchor: [10, 10] });
     }
     function showToast(message) {
       toast.textContent = message;
@@ -125,7 +124,7 @@
       heading.textContent = item.name;
       content.append(heading);
       const category = document.createElement('p');
-      category.textContent = `${item.type} · ${item.category}`;
+      category.textContent = item.category;
       category.style.cssText = 'margin:6px 0 0;max-width:220px;color:#6b756d;font:11px/1.45 system-ui,sans-serif;text-transform:capitalize';
       content.append(category);
       return content;
@@ -169,7 +168,7 @@
     loadCoordinates().then(saved => {
       coordinates.push(...saved);
       for (const item of coordinates) {
-        const marker = L.marker(worldPoint(item.x, item.y), { icon: coordinateIcon(item.type) }).addTo(map);
+        const marker = L.marker(worldPoint(item.x, item.y), { icon: coordinateIcon() }).addTo(map);
         marker.bindPopup(popupContent(item));
         coordinateMarkers.set(item.id, marker);
       }
