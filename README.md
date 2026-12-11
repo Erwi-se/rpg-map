@@ -15,9 +15,9 @@ Then open `http://localhost:8000`.
 ## Use the map
 
 - Pan and zoom around the original illustrated map.
-- Filter stored coordinates by category, or search for a coordinate by name or category.
+- Filter stored coordinates by category, choose a coordinate from the full coordinate list, or search by name, category, ID, or map position. Search suggestions show each coordinate's category and position.
 - Map entries are loaded from `coordinates.json`. Edit that file to add, change, or remove entries.
-- The coordinate-system selector currently supports the map's native coordinate system: x from 0 to 1443 left-to-right and y from 0 to 1155 top-to-bottom.
+- Map coordinates use the image's native system: x from 0 to 1443 left-to-right and y from 0 to 1155 top-to-bottom.
 - The `type` field classifies entries internally as **Zone**, **Individual**, or **Group**; it is not shown on the map or offered as a filter.
 
 Each entry requires a unique `id`, `name`, `type`, `category`, and map position (`x`, `y`). For example:
